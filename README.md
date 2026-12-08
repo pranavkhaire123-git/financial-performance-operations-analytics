@@ -35,7 +35,7 @@ Set a real SEC contact string (SEC fair-access guidance):
 
 Run: python run_pipeline.py
 
-Raw downloads are local and git-ignored. Outputs include retail_monthly_kpis.csv, product_velocity.csv, supplier_payment_analysis.csv, sec_annual_financial_facts.csv, sec_annual_financial_summary.csv, kpi_summary.json, charts and financial_operations_report.xlsx.
+Raw downloads are local and git-ignored. Outputs include retail_monthly_kpis.csv, product_velocity.csv, supplier_payment_analysis.csv, sec_annual_financial_facts.csv, sec_annual_financial_summary.csv, business_recommendations.csv, kpi_summary.json, charts and financial_operations_report.xlsx.
 
 ## PostgreSQL and Excel
 
