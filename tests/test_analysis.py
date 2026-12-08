@@ -10,7 +10,7 @@ def test_retail_cleaning_and_kpis():
     clean = clean_retail(raw)
     kpi = retail_kpis(clean)
     assert len(clean) == 3
-    assert kpi["gross_sales_gbp"] == 10
+    assert kpi["positive_sales_value_gbp"] == 10
     assert kpi["units_sold"] == 2
     assert kpi["return_or_cancellation_rows"] == 1
 
