@@ -84,3 +84,46 @@ def sec_financial_summary(facts: pd.DataFrame) -> pd.DataFrame:
     wide["free_cash_flow_proxy"] = wide["operating_cash_flow"] - wide["capital_expenditure"]
     wide["sga_pct_revenue"] = wide["selling_general_admin"] / wide["revenue"] * 100
     return wide.sort_values("fiscal_year")
+
+
+def build_recommendations(sec_summary: pd.DataFrame, supplier_payments: pd.DataFrame,
+                          products: pd.DataFrame) -> pd.DataFrame:
+    """Create evidence-linked prompts only when the relevant source metrics exist."""
+    recs: list[dict] = []
+    if len(sec_summary) >= 2 and "gross_margin_pct" in sec_summary:
+        ordered = sec_summary.dropna(subset=["gross_margin_pct"]).sort_values("fiscal_year")
+        if len(ordered) >= 2:
+            prev, latest = ordered.iloc[-2], ordered.iloc[-1]
+            delta = float(latest["gross_margin_pct"] - prev["gross_margin_pct"])
+            if delta < 0:
+                recs.append({"domain":"financial_performance",
+                    "finding":f"Gross margin declined by {abs(delta):.2f} percentage points from FY{int(prev['fiscal_year'])} to FY{int(latest['fiscal_year'])}.",
+                    "recommended_action":"Review cost-of-revenue movements, product mix and pricing for the latest fiscal year.",
+                    "evidence_metric":"gross_margin_pct",
+                    "limitation":"SEC reported tags and fiscal periods should be checked against the underlying filing."})
+    if len(sec_summary) and {"operating_cash_flow", "net_income"}.issubset(sec_summary.columns):
+        latest = sec_summary.sort_values("fiscal_year").iloc[-1]
+        if pd.notna(latest["operating_cash_flow"]) and pd.notna(latest["net_income"]) and latest["operating_cash_flow"] < latest["net_income"]:
+            recs.append({"domain":"cash_flow",
+                "finding":f"FY{int(latest['fiscal_year'])} operating cash flow was below net income.",
+                "recommended_action":"Review working-capital movements and non-cash earnings adjustments in the annual filing.",
+                "evidence_metric":"operating_cash_flow_vs_net_income",
+                "limitation":"This is a screening signal, not proof of a liquidity shortfall."})
+    if "is_late" in supplier_payments.columns and "supplier" in supplier_payments.columns and "invoice_amount" in supplier_payments.columns:
+        late = supplier_payments[supplier_payments["is_late"] == True]
+        if not late.empty:
+            by_supplier = late.groupby("supplier", dropna=False)["invoice_amount"].sum().sort_values(ascending=False)
+            supplier, value = str(by_supplier.index[0]), float(by_supplier.iloc[0])
+            recs.append({"domain":"supplier_payments",
+                "finding":f"{supplier} has the largest gross value ({value:,.2f}) among suppliers in the published late-payment extract.",
+                "recommended_action":"Review invoice approval and payment workflow for this supplier; compare with the complete AP ledger before prioritizing policy changes.",
+                "evidence_metric":"late_extract_gross_value_by_supplier",
+                "limitation":"Barnet extract contains late-payment records only and is not an all-invoice denominator."})
+    if not products.empty and {"stock_code", "units_sold", "units_per_active_day"}.issubset(products.columns):
+        row = products.sort_values("units_sold", ascending=False).iloc[0]
+        recs.append({"domain":"retail_operations",
+            "finding":f"SKU {row['stock_code']} has the highest observed unit movement ({int(row['units_sold']):,} units; {float(row['units_per_active_day']):.2f} units per active day).",
+            "recommended_action":"Review this SKU's current stock, supplier lead time and replenishment policy before changing reorder levels.",
+            "evidence_metric":"sku_units_and_active_day_velocity",
+            "limitation":"Transaction sales are not inventory-on-hand; stockout and optimal reorder quantities cannot be calculated from this source."})
+    return pd.DataFrame(recs, columns=["domain", "finding", "recommended_action", "evidence_metric", "limitation"])
