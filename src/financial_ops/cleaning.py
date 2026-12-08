@@ -53,7 +53,7 @@ def clean_supplier_invoices(raw: pd.DataFrame) -> pd.DataFrame:
     for col in ["invoice_date", "due_date", "payment_date"]:
         if col in df.columns: df[col] = pd.to_datetime(df[col], errors="coerce", dayfirst=True)
     if "invoice_amount" in df.columns:
-        df["invoice_amount"] = (df["invoice_amount"].astype(str).str.replace(r"[^0-9.\\-]", "", regex=True)
+        df["invoice_amount"] = (df["invoice_amount"].astype(str).str.replace(r"[^0-9.-]", "", regex=True)
                                 .replace("", np.nan).pipe(pd.to_numeric, errors="coerce"))
     if "due_date" in df.columns and "payment_date" in df.columns:
         df["days_after_due"] = (df["payment_date"] - df["due_date"]).dt.days
