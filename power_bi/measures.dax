@@ -22,3 +22,6 @@ Operating Cash Flow = SUM(SECAnnualSummary[operating_cash_flow])
 Inventory = SUM(SECAnnualSummary[inventory])
 Inventory Turnover = AVERAGE(SECAnnualSummary[inventory_turnover_x])
 Days Inventory Outstanding = AVERAGE(SECAnnualSummary[days_inventory_outstanding])
+
+Free Cash Flow Proxy = SUM(SECAnnualSummary[free_cash_flow_proxy])
+SG&A % Revenue = DIVIDE(SUM(SECAnnualSummary[selling_general_admin]), [Revenue])
