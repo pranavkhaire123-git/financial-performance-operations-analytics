@@ -36,7 +36,7 @@ def clean_retail(raw: pd.DataFrame) -> pd.DataFrame:
 def clean_supplier_invoices(raw: pd.DataFrame) -> pd.DataFrame:
     """Normalize published supplier payment records; source column mapping is explicit."""
     df = raw.copy()
-    df.columns = [str(c).strip().lower().replace("\\n", " ").replace("_", " ") for c in df.columns]
+    df.columns = [str(c).strip().lower().replace("\n", " ").replace("_", " ") for c in df.columns]
     compact = {c: c.replace(" ", "") for c in df.columns}
     df = df.rename(columns={c: compact[c] for c in df.columns})
     aliases = {
