@@ -1,0 +1,24 @@
+-- Retail fact table: RetailTransactions
+Net Sales GBP = SUM(RetailTransactions[net_sales_gbp])
+Units Sold = CALCULATE(SUM(RetailTransactions[quantity]), RetailTransactions[transaction_type] = "sale", RetailTransactions[quantity] > 0)
+Invoice Count = CALCULATE(DISTINCTCOUNT(RetailTransactions[invoice_no]), RetailTransactions[transaction_type] = "sale")
+Product Count = DISTINCTCOUNT(RetailTransactions[stock_code])
+Return / Cancellation Rows = CALCULATE(COUNTROWS(RetailTransactions), RetailTransactions[transaction_type] IN {"cancellation", "negative_quantity"})
+
+-- Supplier payment extract: SupplierPayments
+Published Late Records = CALCULATE(COUNTROWS(SupplierPayments), SupplierPayments[is_late] = TRUE())
+Late Extract Gross Value = CALCULATE(SUM(SupplierPayments[invoice_amount]), SupplierPayments[is_late] = TRUE())
+Avg Days After Due = AVERAGE(SupplierPayments[days_after_due])
+-- Late-payment-only publication: not a full invoice population.
+
+-- SEC annual facts summary: SECAnnualSummary
+Revenue = SUM(SECAnnualSummary[revenue])
+Gross Profit = SUM(SECAnnualSummary[gross_profit])
+Gross Margin % = DIVIDE([Gross Profit], [Revenue])
+Operating Income = SUM(SECAnnualSummary[operating_income])
+Operating Margin % = DIVIDE([Operating Income], [Revenue])
+Net Income = SUM(SECAnnualSummary[net_income])
+Operating Cash Flow = SUM(SECAnnualSummary[operating_cash_flow])
+Inventory = SUM(SECAnnualSummary[inventory])
+Inventory Turnover = AVERAGE(SECAnnualSummary[inventory_turnover_x])
+Days Inventory Outstanding = AVERAGE(SECAnnualSummary[days_inventory_outstanding])
