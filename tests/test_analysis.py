@@ -17,9 +17,10 @@ def test_retail_cleaning_and_kpis():
 
 def test_supplier_payment_days_late():
     raw = pd.DataFrame({"Supplier Name":["A","B"],"Invoice Date":["2024-01-01","2024-01-01"],
-        "Due Date":["2024-01-10","2024-01-10"],"Payment Date":["2024-01-12","2024-01-08"],"Gross Value":[100,200]})
+        "Due Date":["2024-01-10","2024-01-10"],"Payment Date":["2024-01-12","2024-01-08"],"Gross Value":["£100.00",200]})
     clean = clean_supplier_invoices(raw)
     result = invoice_payment_kpis(clean)
+    assert clean.loc[0, "invoice_amount"] == 100
     assert result["late_invoice_count"] == 1
     assert result["late_invoice_rate_pct_within_published_subset"] == 50
     assert result["late_invoice_amount"] == 100
