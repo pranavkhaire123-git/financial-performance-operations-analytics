@@ -7,7 +7,7 @@ import seaborn as sns
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.table import Table, TableStyleInfo
-from .analysis import retail_kpis, retail_monthly, product_velocity, invoice_payment_kpis, sec_fact_frame, sec_financial_summary
+from .analysis import retail_kpis, retail_monthly, product_velocity, invoice_payment_kpis, sec_fact_frame, sec_financial_summary, build_recommendations
 from .sources import acquire_and_prepare, ROOT
 
 TAG_GROUPS = {
@@ -74,6 +74,7 @@ def run_pipeline() -> dict:
     products = product_velocity(retail)
     facts = sec_fact_frame(sec, TAG_GROUPS)
     sec_summary = sec_financial_summary(facts)
+    recommendations = build_recommendations(sec_summary, ap, products)
     outputs = ROOT / "outputs"
     outputs.mkdir(exist_ok=True)
     monthly.to_csv(outputs / "retail_monthly_kpis.csv", index=False)
@@ -81,6 +82,7 @@ def run_pipeline() -> dict:
     ap.to_csv(outputs / "supplier_payment_analysis.csv", index=False)
     facts.to_csv(outputs / "sec_annual_financial_facts.csv", index=False)
     sec_summary.to_csv(outputs / "sec_annual_financial_summary.csv", index=False)
+    recommendations.to_csv(outputs / "business_recommendations.csv", index=False)
     (outputs / "kpi_summary.json").write_text(json.dumps(kpis, indent=2, default=str), encoding="utf-8")
     sns.set_theme(style="whitegrid")
     if not monthly.empty:
@@ -101,7 +103,7 @@ def run_pipeline() -> dict:
         plt.close(fig)
     _write_excel(outputs / "financial_operations_report.xlsx", {
         "Retail Monthly": monthly, "Product Velocity": products.head(500),
-        "Supplier Payments": ap, "SEC Annual Facts": facts, "SEC Financial Summary": sec_summary
+        "Supplier Payments": ap, "SEC Annual Facts": facts, "SEC Financial Summary": sec_summary, "Recommendations": recommendations
     }, kpis)
     return {"outputs": str(outputs), "retail_rows": len(retail), "supplier_invoice_rows": len(ap),
             "sec_fact_rows": len(facts), "kpis": kpis}
