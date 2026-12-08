@@ -1,0 +1,10 @@
+[project]
+name = "financial-performance-operations-analytics"
+version = "1.0.0"
+description = "Public-source financial and operations analytics portfolio project"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
