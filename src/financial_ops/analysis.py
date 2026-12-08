@@ -7,7 +7,7 @@ def retail_kpis(df: pd.DataFrame) -> dict:
     sales = df[df["transaction_type"] == "sale"].copy()
     returns = df[df["transaction_type"].isin(["cancellation", "negative_quantity"])].copy()
     return {
-        "gross_sales_gbp": float(sales["net_sales_gbp"].sum()),
+        "positive_sales_value_gbp": float(sales["net_sales_gbp"].sum()),
         "units_sold": int(sales["quantity"].clip(lower=0).sum()),
         "unique_products_sold": int(sales.loc[sales["quantity"] > 0, "stock_code"].nunique()),
         "invoice_count": int(sales["invoice_no"].nunique()),
@@ -81,4 +81,6 @@ def sec_financial_summary(facts: pd.DataFrame) -> pd.DataFrame:
     avg_inventory = (wide["inventory"] + wide["inventory"].shift(1)) / 2
     wide["inventory_turnover_x"] = wide["cost_of_revenue"] / avg_inventory
     wide["days_inventory_outstanding"] = 365 / wide["inventory_turnover_x"]
+    wide["free_cash_flow_proxy"] = wide["operating_cash_flow"] - wide["capital_expenditure"]
+    wide["sga_pct_revenue"] = wide["selling_general_admin"] / wide["revenue"] * 100
     return wide.sort_values("fiscal_year")
